@@ -23,9 +23,9 @@ El objetivo principal es proveer una API RESTful para ["gestionar las operacione
 
 ## ✨ Características Principales
 
-* 🔐 **Autenticación y Autorización:** Implementación segura usando [JWT, OAuth2, etc.].
-* 📦 **API RESTful:** Endpoints claros y bien documentados para el manejo de [Clientes, Contenedores, Choferes y Pedidos].
-* 🐳 **Dockerizado:** Listo para desplegar fácilmente en cualquier entorno usando Docker.
+- 🔐 **Autenticación y Autorización:** Implementación segura usando [JWT, OAuth2, etc.].
+- 📦 **API RESTful:** Endpoints claros y bien documentados para el manejo de [Clientes, Contenedores, Choferes y Pedidos].
+- 🐳 **Dockerizado:** Listo para desplegar fácilmente en cualquier entorno usando Docker.
 
 ## 🛠️ Stack de Tecnologías
 
@@ -44,20 +44,21 @@ Sigue estos pasos para levantar el proyecto en tu entorno local.
 
 ### Pre-requisitos
 
-* [Java 17+](https://www.oracle.com/java/technologies/downloads/)
-* [Maven](https://maven.apache.org/download.cgi)
-* [Docker](https://www.docker.com/products/docker-desktop/)
-* VSCode
+- [Java 17+](https://www.oracle.com/java/technologies/downloads/)
+- [Maven](https://maven.apache.org/download.cgi)
+- [Docker](https://www.docker.com/products/docker-desktop/)
+- VSCode
 
 ### Instalación y Ejecución
 
 1.  **Clona el repositorio:**
+
     ```sh
     git clone https://github.com/gabito1k6/BackTPI.git
     ```
 
 2.  **Seguir los pasos del siguiente notion para levantar API Gateway y jwt con contenedores:**
-    * https://www.notion.so/Pasos-para-levantar-el-API-Gateway-con-jwt-2a005c41d60980a8be22daa0454427d1?source=copy_link
+    - https://www.notion.so/Pasos-para-levantar-el-API-Gateway-con-jwt-2a005c41d60980a8be22daa0454427d1?source=copy_link
 
 ## 📚 Documentación de la API
 
@@ -67,11 +68,12 @@ La documentación de los endpoints está disponible en el siguiente PDF.
 
 ## 👤 Autores
 
-* **Agustin Dendarys**
-* **Matias Degasperi**
-
+- **Agustin Dendarys**
+- **Matias Degasperi**
+- **Agustin Rueda**
 
 ---
+
 <p align="center">
   Hecho con ❤️ para el TPI
 </p>

@@ -36,3 +36,6 @@ spring:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+gestion:
+  base-url: http://servicio-gestion:8081

@@ -16,7 +16,7 @@ public class WebClientConfig {
                 .build();
 
         return WebClient.builder()
-                .baseUrl(baseUrl)      // http://localhost:8081
+                .baseUrl("http://localhost:8081/gestion")      // http://localhost:8081baseUrl
                 .exchangeStrategies(strategies)
                 .build();
     }
