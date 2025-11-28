@@ -24,57 +24,70 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(authorize -> authorize
-                
+
                 // 1. Rutas públicas (Swagger)
-                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**").permitAll()
-                
-                // 2. Rutas de CLIENTE 
-                .requestMatchers(HttpMethod.POST, "/solicitudes").hasRole("CLIENTE")
-                .requestMatchers(HttpMethod.GET, "/solicitudes").hasRole("CLIENTE")
-                .requestMatchers(HttpMethod.GET, "/solicitudes/{id}/estado").hasRole("CLIENTE")
-                .requestMatchers(HttpMethod.GET, "/seguimiento/**").hasRole("CLIENTE")
+                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-resources/**")
+                    .permitAll()
+
+                // 2. Rutas de SOLICITUDES accesibles por CLIENTE **y** ADMIN
+                .requestMatchers(HttpMethod.POST, "/solicitudes")
+                    .hasAnyRole("CLIENTE", "ADMIN")
+                .requestMatchers(HttpMethod.GET, "/solicitudes")
+                    .hasAnyRole("CLIENTE", "ADMIN")
+                .requestMatchers(HttpMethod.GET, "/solicitudes/{id}/estado")
+                    .hasRole("CLIENTE")  // si querés también ADMIN, cambiá a hasAnyRole("CLIENTE","ADMIN")
+                .requestMatchers(HttpMethod.GET, "/seguimiento/**")
+                    .hasRole("CLIENTE")
 
                 // 3. Rutas de TRANSPORTISTA 
-                .requestMatchers(HttpMethod.GET, "/tramos/asignados").hasRole("TRANSPORTISTA")
-                .requestMatchers(HttpMethod.PUT, "/tramos/{id}/iniciar").hasRole("TRANSPORTISTA")
-                .requestMatchers(HttpMethod.PUT, "/tramos/{id}/finalizar").hasRole("TRANSPORTISTA")
+                .requestMatchers(HttpMethod.GET, "/tramos/asignados")
+                    .hasRole("TRANSPORTISTA")
+                .requestMatchers(HttpMethod.PUT, "/tramos/{id}/iniciar")
+                    .hasRole("TRANSPORTISTA")
+                .requestMatchers(HttpMethod.PUT, "/tramos/{id}/finalizar")
+                    .hasRole("TRANSPORTISTA")
 
-                // 4. Rutas de ADMIN (prácticamente todo lo demás) 
-                // (hasRole("ADMIN") también permite acceder a las rutas de Cliente y Transportista si el traductor funciona bien)
-                .requestMatchers("/solicitudes/**", "/rutas/**", "/tramos/**", "/clientes/**", "/contenedores/**","/reportes/**").hasRole("ADMIN")
-                
-                // 5. Ruta de Integraciones (Google Maps) - Asumimos que solo el ADMIN la usa para calcular rutas
-                .requestMatchers("/integraciones/**").hasRole("ADMIN")
+                // 4. Rutas de ADMIN (prácticamente todo lo demás)
+                .requestMatchers("/solicitudes/**", "/rutas/**", "/tramos/**",
+                                 "/clientes/**", "/contenedores/**", "/reportes/**")
+                    .hasRole("ADMIN")
+
+                // 5. Integraciones (Google Maps)
+                .requestMatchers("/integraciones/**")
+                    .hasRole("ADMIN")
 
                 // 6. Cualquier otra petición debe estar autenticada
-                .anyRequest().authenticated()
+                .anyRequest()
+                    .authenticated()
             )
-            // 7. Le decimos a Spring que use nuestro traductor custom
-            .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
-            
+            // 7. Resource server con JWT + nuestro traductor de roles
+            .oauth2ResourceServer(oauth2 -> oauth2.jwt(
+                    jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
+            ))
+            // 8. Para API REST, deshabilitamos CSRF
             .csrf(csrf -> csrf.disable());
 
         return http.build();
     }
 
-    // --- EL TRADUCTOR DE ROLES (Idéntico al de servicio-gestion) ---
+    // --- Traductor de roles desde realm_access.roles de Keycloak ---
     @Bean
     @SuppressWarnings("unchecked")
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        
+
         Converter<Jwt, Collection<GrantedAuthority>> authoritiesConverter = jwt -> {
-            
+
             final Map<String, Object> realmAccess;
-            if (jwt.getClaims().containsKey("realm_access") && 
+            if (jwt.getClaims().containsKey("realm_access") &&
                 jwt.getClaims().get("realm_access") instanceof Map) {
                 realmAccess = (Map<String, Object>) jwt.getClaims().get("realm_access");
             } else {
-                return java.util.Collections.emptySet(); 
+                return java.util.Collections.emptySet();
             }
 
             final Collection<String> roles;
-            if (realmAccess.containsKey("roles") && 
+            if (realmAccess.containsKey("roles") &&
                 realmAccess.get("roles") instanceof Collection) {
                 roles = ((Collection<?>) realmAccess.get("roles")).stream()
                         .filter(role -> role instanceof String)
@@ -85,7 +98,7 @@ public class SecurityConfig {
             }
 
             return roles.stream()
-                    .map(roleName -> "ROLE_" + roleName) // Agrega el prefijo ROLE_
+                    .map(roleName -> "ROLE_" + roleName) // prefijo ROLE_
                     .map(SimpleGrantedAuthority::new)
                     .collect(Collectors.toSet());
         };

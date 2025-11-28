@@ -11,24 +11,23 @@ public class GatewayConfig {
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
-                
+
                 // 1. Ruta para servicio-gestion
-                .route("servicio-gestion-route", r -> r.path("/gestion/**") // Si la URL empieza con /gestion/
-                        .filters(f -> f.stripPrefix(1)) // Le quita el /gestion
-                        .uri("http://servicio-gestion:8081")) // Lo manda a este contenedor
-                        //.uri("http://localhost:8081"))//Para pruebas con eco
+                .route("servicio-gestion-route", r -> r
+                        .path("/gestion/**")                 // matchea /gestion/...
+                        // SIN stripPrefix(1)
+                        .uri("http://servicio-gestion:8081")) // le manda /gestion/...
 
                 // 2. Ruta para servicio-logistica
-                .route("servicio-logistica-route", r -> r.path("/logistica/**") // Si empieza con /logistica/
-                        .filters(f -> f.stripPrefix(1)) // Le quita el /logistica
-                        .uri("http://servicio-logistica:8082")) // Lo manda a este contenedor
-                        //.uri("http://postman-echo.com"))//Para pruebas con eco
-                
-                // 3. Ruta para las integraciones (manejada por logística)
-                .route("servicio-integraciones-route", r -> r.path("/integraciones/**")
-                        //.filters(f -> f.stripPrefix(1))
+                .route("servicio-logistica-route", r -> r
+                        .path("/logistica/**")
+                        // SIN stripPrefix(1) si logistica también tiene context-path /logistica
                         .uri("http://servicio-logistica:8082"))
-                        //.uri("http://postman-echo.com"))//Para pruebas con eco
+
+                // 3. Ruta para integraciones (lo dejamos igual por ahora)
+                .route("servicio-integraciones-route", r -> r
+                        .path("/integraciones/**")
+                        .uri("http://servicio-logistica:8082"))
 
                 .build();
     }

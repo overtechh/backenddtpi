@@ -1,49 +1,36 @@
 server:
-  port: 8081 # Puerto para este microservicio
+  port: 8081
+  servlet:
+    context-path: /gestion   # 👈 TODA la API cuelga de /gestion
 
 spring:
-  # Configuración de Keycloak
+  application:
+    name: servicio-gestion
+
+  # --- Seguridad / Keycloak ---
   security:
     oauth2:
       resourceserver:
         jwt:
-          # ¡Clave! Apunta a la URL que Postman usa para pedir el token
-          issuer-uri: http://keycloak:8180/realms/tpi-logistica
+          issuer-uri: http://keycloak:8180/realms/tpi-logistica  # 👈 NO usar localhost aquí
 
-  # Configuración de la Base de Datos
+  # --- Base de Datos (SQL Server en Docker) ---
   datasource:
-    # Apunta al nombre del contenedor de la BD
     url: jdbc:sqlserver://sql-server-db:1433;databaseName=tpi-db;encrypt=false;trustServerCertificate=true;createDatabaseIfNotExist=true
     username: sa
-    password: "@gut1n25!" # La clave del docker-compose
+    password: "@gut1n25!"
 
-  # Configuración de JPA
+  # --- JPA / Hibernate ---
   jpa:
-    show-sql: true # Muestra el SQL en la consola
+    show-sql: true
     hibernate:
-      ddl-auto: update # Actualiza las tablas de la BD al arrancar
+      ddl-auto: update
     properties:
       hibernate:
         dialect: org.hibernate.dialect.SQLServerDialect
-#server:
-#  port: 8081 # Puerto para este microservicio
 
-#spring:
-#  datasource:
-#    url: jdbc:h2:mem:gestion;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-#    driver-class-name: org.h2.Driver
-#    username: sa
-#    password: sa
+# --- Swagger ---
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
 
-#  jpa:
-#    hibernate:
-#      ddl-auto: update
-#    show-sql: true
-#    properties:
-#      hibernate:
-#        format_sql: true
-
-#  h2:
-#    console:
-#      enabled: true
-#      path: /h2-console

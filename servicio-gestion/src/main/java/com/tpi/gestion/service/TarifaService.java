@@ -39,7 +39,7 @@ public class TarifaService {
         Tarifa tarifa = Tarifa.builder()
                             .descripcion(dto.descripcion())
                             .valor(dto.valor())
-                            .rangoMin(dto.rangMin())
+                            .rangoMin(dto.rangoMin())
                             .rangoMax(dto.rangoMax())
                             .build();
         Tarifa tarifaDb = tarifaRepository.save(tarifa);
@@ -66,7 +66,7 @@ public class TarifaService {
         ));
         tarifa_db.setDescripcion(t.descripcion());
         tarifa_db.setRangoMax(t.rangoMax());
-        tarifa_db.setRangoMin(t.rangMin());
+        tarifa_db.setRangoMin(t.rangoMin());
         tarifa_db.setValor(t.valor());
 
         tarifaRepository.save(tarifa_db);

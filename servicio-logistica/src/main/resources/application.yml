@@ -1,6 +1,9 @@
 server:
   # Puerto para este microservicio. 8082 es el que definimos en el Gateway
   port: 8082
+  servlet:
+    # Prefijo común para todos los endpoints del servicio
+    context-path: /logistica
 
 spring:
   application:
@@ -11,7 +14,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          # ¡Clave! Apunta al nombre del host (keycloak) que definimos en el archivo hosts
+          # Apunta al host "keycloak" (visible desde los contenedores y desde tu PC por el hosts)
           issuer-uri: http://keycloak:8180/realms/tpi-logistica
 
   # --- Configuración de la Base de Datos (SQL Server) ---

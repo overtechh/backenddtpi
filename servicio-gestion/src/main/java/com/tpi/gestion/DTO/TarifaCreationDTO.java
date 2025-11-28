@@ -9,7 +9,7 @@ public record TarifaCreationDTO(
     Double valor,
 
     @NotNull(message = "El rango minimo es obligatorio")
-    Double rangMin,
+    Double rangoMin,
 
     @NotNull(message = "El rango maximo es obligatorio")
     Double rangoMax
